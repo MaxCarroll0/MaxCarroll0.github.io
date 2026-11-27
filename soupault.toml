@@ -124,7 +124,9 @@
 
   # Only extract metadata from pages in site/blog/*
   section = "blog"
-  include_subsections = true  
+  include_subsections = true
+  sort_by = "post_date"
+  sort_descending = true
 
   # Jingoo template for rendering extracted metadata
   # One entry for each series
