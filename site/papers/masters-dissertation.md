@@ -18,4 +18,4 @@ This project continues the type-slicing thread from my [undergraduate dissertati
 The dissertation separates two questions that ordinary type tooling often conflates: what type information is attached to a selected expression, and which parts of the program are responsible for it. This is especially important in bidirectional systems, where information can flow from a term to its context or from a context into a term. The dissertation develops this as a metatheory of minimal slices and context classification, with mechanised Agda proofs and a Hazel implementation intended to make those explanations interactive.
 
 ## Continued Work
-This work has been developed further into the [Bidirectional Type Slicing](/papers/bidirectional-type-slicing-popl-preprint), accepted at POPL 2027.
+This work has been developed further into the [Bidirectional Type Slicing POPL preprint](/papers/bidirectional-type-slicing-popl-preprint).
