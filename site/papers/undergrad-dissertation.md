@@ -3,7 +3,7 @@
   <paper-pages>78</paper-pages>
   <paper-conference>Undergraduate Dissertation, https://www.cst.cam.ac.uk/teaching/part-ii/projects</paper-conference>
   <paper-type>Other</paper-type>
-  <tags>Programming Language Design, Debugging, Type Systems, Hazel, HCI, Type Errors, Dynamic Type Errors, Bidirectional Types, Gradual Types, Dynamic Types, Lattices, Nondeterminism, Dynamic Analysis, Program Generation, </tags>
+  <tags>Programming Language Design, Debugging, Type Systems, Hazel, HCI, Type Errors, Dynamic Type Errors, Bidirectional Types, Gradual Types, Dynamic Types, Lattices, Nondeterminism, Dynamic Analysis, Program Generation</tags>
   <paper-authors>Max Carroll | https://maxcarroll0.github.io</paper-authors>
   <paper-artifacts>Artifact | PDF (download) | /assets/papers/Carroll-undergrad_dissertation.pdf, Link | Online Interpreter | https://hazel.org/build/witnesses-type-slicing/, Link | Hazel Website | https://hazel.or, Link | Dissertation Source Code | https://github.com/MaxCarroll0/Type-Error-Debugging-in-Hazel---Dissertation/tree/main, Link | Source code | https://github.com/MaxCarroll0/hazel/tree/witnesses-type-slicingg</paper-artifacts>
   <paper-pdf>/assets/papers/Carroll-undergrad_dissertation.pdf</paper-pdf>

@@ -389,6 +389,96 @@
     end
   '''
 
+[index.views.tags]
+  index_selector = "#tag-index"
+
+  section = ""
+  include_subsections = true
+
+  sort_by = "post_date"
+  sort_descending = true
+
+  index_template = """
+  <ul class="tag-list">
+    {% for t in tags %}
+    <li><a href="{{t.url}}"><span class="tag">{{t.name}}</span></a> ({{t.count | int}})</li>
+    {% endfor %}
+  </ul>
+  """
+
+  tag_page_template = """
+  <h1>Tag: {{tag}}</h1>
+  <p><a href="/tags/">All tags</a></p>
+  <dl>
+    {% for e in entries %}
+    <dt>{{e.date}}</dt>
+    <dd>{{e.kind}}: <a href="{{e.url}}">{{e.title}}</a>{% if e.series %} ({{e.series}}){% endif %}{% if e.venue %} <i>[{{e.venue}}]</i>{% endif %}</dd>
+    {% endfor %}
+  </dl>
+  """
+
+  lua_source = """
+    by_tag = {}
+    local i = 1
+    while site_index[i] do
+      local e = site_index[i]
+      local kind = e["nav_path"][1]
+      if (kind == "blog" or kind == "papers") and e["post_hidden"] ~= "true" and e["tags"] then
+        local item = {}
+        item["url"] = e["url"]
+        item["date"] = e["post_date"]
+        if kind == "blog" then
+          item["kind"] = "Blog post"
+          item["title"] = e["post_title"]
+          item["series"] = e["post_series"]
+        else
+          item["kind"] = "Paper"
+          item["title"] = e["paper_title"]
+          item["venue"] = e["paper_conference"]
+        end
+        local j = 1
+        while e["tags"][j] do
+          local tag = String.trim(e["tags"][j])
+          if tag ~= "" then
+            if not by_tag[tag] then
+              by_tag[tag] = {}
+            end
+            local list = by_tag[tag]
+            list[size(list) + 1] = item
+          end
+          j = j + 1
+        end
+      end
+      i = i + 1
+    end
+
+    tags = {}
+    pages = {}
+    tag_count = 0
+    function add_tag_page(tag, entries)
+      tag_count = tag_count + 1
+      local t = {}
+      t["name"] = tag
+      t["count"] = size(entries)
+      t["url"] = "/tags/" .. tag .. "/"
+      tags[tag_count] = t
+
+      local env = {}
+      env["tag"] = tag
+      env["entries"] = entries
+      Sys.mkdir(Sys.join_path(target_dir, tag))
+      local generated = {}
+      generated["page_file"] = Sys.join_path(Sys.join_path("site/tags", tag), "index.html")
+      generated["page_content"] = String.render_template(config["tag_page_template"], env)
+      pages[tag_count] = generated
+    end
+    Table.iter_ordered(add_tag_page, by_tag)
+
+    local env = {}
+    env["tags"] = tags
+    HTML.append_child(HTML.select_one(page, config["index_selector"]), HTML.parse(String.render_template(config["index_template"], env)))
+  """
+
 # This view displays the first ten entries on the main page
 [index.views.papers-summary]
   index_selector = "#latest-papers-entries"
