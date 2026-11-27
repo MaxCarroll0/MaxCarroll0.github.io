@@ -350,6 +350,23 @@ a.nav-active {
 
 nav a { text-decoration: none; }
 
+.version-notice
+{
+    border-left: 4px solid var(--Accent1-color);
+    padding: 0.5rem 1rem;
+    background-color: var(--Pre-bg);
+}
+
+.version-steps
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0.5rem 0;
+}
+
+.version-history ul { margin: 0.25rem 0; }
+
 a.here { text-decoration: none; }
 
 hr

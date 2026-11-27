@@ -153,6 +153,35 @@ if post_hidden then
   HTML.delete(post_hidden)
 end
 
+function take_text(selector)
+  local elem = HTML.select_one(page, selector)
+  if elem then
+    local text = String.trim(HTML.strip_tags(elem))
+    HTML.delete(elem)
+    return text
+  end
+end
+
+declared_version = take_text("post-version")
+env["version_date"] = take_text("post-version-date")
+env["version_note"] = take_text("post-version-note")
+
+version_file_stem = Sys.strip_extensions(Sys.basename(page_file))
+version_parent = Sys.dirname(page_file)
+if Regex.match(version_file_stem, "^v[0-9]+$") and Sys.file_exists(version_parent .. ".md") then
+  env["version"] = Regex.replace(version_file_stem, "^v", "")
+  env["version_key"] = version_parent
+  env["archived"] = "true"
+  env["hidden"] = "true"
+elseif declared_version then
+  env["version"] = declared_version
+  env["version_key"] = Regex.replace(page_file, "\\.md$", "")
+end
+
+if env["version"] and not env["version_date"] then
+  env["version_date"] = env["date"]
+end
+
 -- Now clean up the <post-metadata> container
 post_metadata_container = HTML.select_one(page, "post-metadata")
 if post_metadata_container then

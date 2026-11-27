@@ -94,6 +94,12 @@
 
   post_reading_time = { selector = "#post-reading-time" }
 
+  post_version = { selector = "#post-version" }
+  post_version_key = { selector = "#post-version-key" }
+  post_version_date = { selector = "#post-version-date" }
+  post_version_note = { selector = "#post-version-note" }
+  post_archived = { selector = "#post-archived" }
+
   
   ## both
   tags = { selector = ".tag", select_all = true }
@@ -125,7 +131,7 @@
   index_template = """
     {% for e in entries %}
     {% if not e.post_series and e.post_hidden != "true" %}
-    {% set series = entries | map(attr('post_series')) | select(eq(e.post_title)) %}
+    {% set series = entries | reject(compose(eq("true"), attr('post_hidden'))) | map(attr('post_series')) | select(eq(e.post_title)) %}
     <h2 id="post-title"><a href="{{e.url}}">{{e.post_title}}</a>{% if series %} ({{length(series)}} posts){% endif %}</h2>
     <div><strong>Date posted:</strong> {% if series %}{{(entries | find(compose(eq(e.post_title), attr('post_series')))).post_date}}{% else %}{{e.post_date}}{% endif %}</div>
     {% if e.tags %}
@@ -296,6 +302,92 @@
   '''
 
 
+
+[index.views.version-nav]
+  index_selector = "div#version-nav"
+
+  section = "blog"
+  include_subsections = true
+
+  index_template = """
+  <div class="version-nav">
+    {% if current.archived %}
+    <p class="version-notice">You are reading an old version of this post (v{{current.number | int}}, {{current.date}}). <a href="{{latest.url}}">Read the latest version (v{{latest.number | int}}, {{latest.date}})</a>.</p>
+    {% endif %}
+    <div class="version-steps">
+      <span>{% if prev %}<a href="{{prev.url}}">← v{{prev.number | int}}</a>{% endif %}</span>
+      <span>Version {{current.number | int}} of {{count | int}}{% if not current.archived %} (latest){% endif %}</span>
+      <span>{% if next %}<a href="{{next.url}}">v{{next.number | int}}{% if not next.archived %} (latest){% endif %} →</a>{% endif %}</span>
+    </div>
+    <details class="version-history">
+      <summary>Version history</summary>
+      <ul>
+        {% for v in versions %}
+        <li>{% if v.is_current %}<strong>v{{v.number | int}}</strong>{% else %}<a href="{{v.url}}">v{{v.number | int}}</a>{% endif %} ({{v.date}}){% if v.note %}: {{v.note}}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+  """
+
+  lua_source = '''
+    key = HTML.inner_html(HTML.select_one(page, "#post-version-key"))
+    current = String.to_number(HTML.inner_html(HTML.select_one(page, "#post-version")))
+
+    local by_number = {}
+    local highest = 0
+    local i = 1
+    while site_index[i] do
+      local post = site_index[i]
+      if post["post_version_key"] == key then
+        local n = String.to_number(post["post_version"])
+        by_number[n] = post
+        if n > highest then
+          highest = n
+        end
+      end
+      i = i + 1
+    end
+
+    local versions = {}
+    local count = 0
+    local position = 0
+    local latest = nil
+    local n = 1
+    while n <= highest do
+      local post = by_number[n]
+      if post then
+        count = count + 1
+        local v = {}
+        v["number"] = n
+        v["url"] = post["url"]
+        v["date"] = post["post_version_date"]
+        v["note"] = post["post_version_note"]
+        v["archived"] = post["post_archived"]
+        if n == current then
+          v["is_current"] = "true"
+          position = count
+        end
+        if not post["post_archived"] then
+          latest = v
+        end
+        versions[count] = v
+      end
+      n = n + 1
+    end
+
+    if count > 1 then
+      env = {}
+      env["versions"] = versions
+      env["count"] = count
+      env["current"] = versions[position]
+      env["prev"] = versions[position - 1]
+      env["next"] = versions[position + 1]
+      env["latest"] = latest
+      rendered = HTML.parse(String.render_template(config["index_template"], env))
+      HTML.append_child(HTML.select_one(page, config["index_selector"]), rendered)
+    end
+  '''
 
 # This view displays the first ten entries on the main page
 [index.views.papers-summary]
@@ -642,6 +734,12 @@
       <h1><span id="post-title">{{title}}</span>{% if series %}{% if series != title %} - <a href="/blog/{{series}}" id="post-series">{{series}}</a>{% endif %}{% endif %}</h1>
       {% if hidden %}<span id="post-hidden" style="display:none;">{{hidden}}</span>{% endif %}
       <div><strong>Date posted:</strong> <time id="post-date" datetime="{{date}}">{{date}}</time></div>
+      {% if version %}
+      <div><strong>Version:</strong> <span id="post-version">{{version | int}}</span> (<time id="post-version-date" datetime="{{version_date}}">{{version_date}}</time>){% if version_note %}: <span id="post-version-note">{{version_note}}</span>{% endif %}</div>
+      <span id="post-version-key" style="display:none;">{{version_key}}</span>
+      {% if archived %}<span id="post-archived" style="display:none;">true</span>{% endif %}
+      <div id="version-nav"></div>
+      {% endif %}
       {% if tags %}
         <div class="tags">
          <span><strong>Tags:</strong> </span>
